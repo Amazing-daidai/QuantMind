@@ -1,0 +1,44 @@
+name: B00
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out the SHA-256 repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 -b ci
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c http.extraHeader="Authorization: Basic $auth" fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.14.0"
+      - run: uv lock --check
+      - run: uv sync --locked
+      - run: uv run --locked pytest -q
+      - run: git diff --exit-code -- uv.lock
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - run: npm --prefix frontend ci --no-audit --no-fund
+      - run: npm --prefix frontend test
+      - run: npm --prefix frontend run build
+      - run: npm --prefix frontend run browser -- --with-deps
+      - run: docker compose config --quiet
+      - run: docker compose up -d --build --wait
+      - run: docker compose ps
+      - run: npm --prefix frontend run e2e
+      - run: npm --prefix frontend run recovery
+      - run: uv run --locked python tests/check_image.py
+      - run: uv run --locked python tests/check_build.py
+      - if: always()
+        run: docker compose down

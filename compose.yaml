@@ -1,0 +1,46 @@
+x-runtime: &runtime
+  image: ${COMPOSE_PROJECT_NAME:-quantmind}-runtime:local
+  restart: unless-stopped
+  environment:
+    PGHOST: postgres
+    PGUSER: quantmind
+    PGDATABASE: quantmind
+    PGPASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *runtime
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+  worker:
+    <<: *runtime
+    pull_policy: never
+    command: ["python", "-m", "backend.worker"]
+
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: quantmind
+      POSTGRES_DB: quantmind
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "quantmind", "-d", "quantmind"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

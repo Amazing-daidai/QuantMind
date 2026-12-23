@@ -1,0 +1,15 @@
+**
+!pyproject.toml
+!uv.lock
+!.python-version
+!backend/*.py
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/index.html
+!frontend/src/*.tsx
+!frontend/src/*.css
+.venv/
+**/.env*
+doc/
