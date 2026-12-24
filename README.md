@@ -1,4 +1,6 @@
-# QuantMind · B00
+# QuantMind
+
+开发前请先读 [AGENTS.md](AGENTS.md)，按入口准备环境、执行两档回归。下文保留 B00 的逐步验收命令。
 
 本机运行的工程骨架。FastAPI 同源提供首页、存活和就绪检查。worker 只等待退出信号。两者共用一个 Python 3.12 镜像。PostgreSQL 17 只在 Compose 内部可见。没有业务表或外部数据调用。
 
