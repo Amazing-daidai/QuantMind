@@ -1,7 +1,6 @@
 import signal
 from threading import Event
 
-
 if __name__ == "__main__":
     stopped = Event()
     signal.signal(signal.SIGTERM, lambda *_: stopped.set())

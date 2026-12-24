@@ -15,7 +15,7 @@ export async function probe(signal: AbortSignal): Promise<State> {
     }
     if (response.status === 503 && body.database === 'unavailable') return 'database'
   } catch {
-    // Never display a raw response or retain the previous success on failure.
+    // 连接失败时清除旧状态，避免展示原始错误信息。
   }
   return 'offline'
 }
