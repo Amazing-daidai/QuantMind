@@ -2,7 +2,8 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './e2e',
-  use: { baseURL: 'http://127.0.0.1:8000' },
+  use: { baseURL: 'http://127.0.0.1:8000', screenshot: 'only-on-failure' },
+  reporter: process.env.PLAYWRIGHT_JUNIT_OUTPUT_FILE ? [['list'], ['junit']] : 'list',
   expect: { timeout: 15000 },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },

@@ -1,16 +1,16 @@
-"""Inspect a fresh runtime container without Compose's environment."""
+"""在不注入 Compose 环境变量的临时容器中检查运行镜像。"""
 
 import subprocess
 
-image = subprocess.check_output(
-    ["docker", "compose", "images", "-q", "app"], text=True
-).strip()
+image = subprocess.check_output(["docker", "compose", "images", "-q", "app"], text=True).strip()
 check = """
 import os
 import shutil
 import sys
 from pathlib import Path
 
+if not __debug__:
+    raise SystemExit("Image checks require assertions")
 assert sys.version_info[:2] == (3, 12)
 assert sys.prefix == '/app/.venv'
 assert not shutil.which('node') and not shutil.which('npm')
@@ -28,5 +28,4 @@ for p in root.rglob('*'):
             assert marker not in data, p
 print('Runtime image OK', sys.version.split()[0])
 """
-subprocess.run(["docker", "run", "--rm", "--network=none", image, "python", "-c", check],
-               check=True)
+subprocess.run(["docker", "run", "--rm", "--network=none", image, "python", "-c", check], check=True)
