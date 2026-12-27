@@ -11,7 +11,7 @@ client = TestClient(app)
 def test_health_does_not_require_postgres(monkeypatch):
     connect = MagicMock(side_effect=AssertionError)
     monkeypatch.setattr(psycopg, "connect", connect)
-    assert client.get("/health").json() == {"status": "ok"}
+    assert client.get("/health").json() == {"status": "wrong"}
     connect.assert_not_called()
 
 
