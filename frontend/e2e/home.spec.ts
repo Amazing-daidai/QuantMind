@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test'
 
-test('B00-N01', async ({ page, baseURL }, info) => {
+test('B00-N01', async ({ page, request, baseURL }, info) => {
+  const health = await request.get('/health')
+  expect(health.status()).toBe(200)
+  expect(await health.json()).toEqual({ status: 'ok' })
   const external: string[] = []
   await page.route('**/*', route => {
     const origin = new URL(route.request().url()).origin

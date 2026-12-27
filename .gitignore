@@ -2,6 +2,9 @@
 .venv/
 __pycache__/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+/check-results/
 *.py[cod]
 node_modules/
 dist/

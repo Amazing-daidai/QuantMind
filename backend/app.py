@@ -8,22 +8,20 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.get("/health")
-def health():
+def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
 def database_available() -> bool:
     try:
-        with psycopg.connect(
-            connect_timeout=2, autocommit=True, options="-c statement_timeout=2000"
-        ) as connection:
+        with psycopg.connect(connect_timeout=2, autocommit=True, options="-c statement_timeout=2000") as connection:
             return connection.execute("SELECT 1").fetchone() == (1,)
     except psycopg.Error:
         return False
 
 
 @app.get("/ready")
-def ready(response: Response):
+def ready(response: Response) -> dict[str, str]:
     response.headers["Cache-Control"] = "no-store"
     if not database_available():
         response.status_code = 503

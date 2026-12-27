@@ -1,4 +1,4 @@
-"""Verify the lock check in an isolated Docker build context."""
+"""在独立构建上下文中验证过期锁文件会被拒绝。"""
 
 import shutil
 import subprocess
@@ -16,8 +16,11 @@ with tempfile.TemporaryDirectory() as folder:
     )
     build = subprocess.run(
         ["docker", "build", "--progress=plain", "--target", "deps", "."],
-        cwd=context, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        encoding="utf-8", errors="replace",
+        cwd=context,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        encoding="utf-8",
+        errors="replace",
     )
     print(build.stdout)
     if not build.returncode or "needs to be updated" not in build.stdout:
